@@ -392,6 +392,7 @@ Keywords: layout, position, align, center, fill parent, stretch, full width, aut
 - `ScrollableContainer` for content bigger than its area: `Direction = ScrollDirection.Vertical`, `ScrollTo`, `ScrollToEnd`, `ScrollIntoView(drawable)`.
 - `Depth`: higher draws on top. With equal depth, the child added later is on top. This is the opposite of osu!framework.
 - `Masking = true` clips children to the container's bounds. Set it together with `CornerRadius`, `BorderThickness` and `BorderColor`, or `EdgeEffect` for shadows. `CircularContainer` is fully round. `MaskingFade = new MarginPadding { Vertical = 24 }` fades the content out towards the edges instead of cutting it, for a scrolling list.
+- A masked container with no width or height shows nothing, and neither does anything in it, but its children still update every frame.
 - Trap: setting `Masking`, `CornerRadius` or `Blending` after the first draw shows nothing until something else changes. Call `Invalidate(InvalidationFlags.DrawInfo)` after it.
 - Trap: `BorderColor`, an `EdgeEffect`'s `Color` and a `BufferedContainer`'s `BackgroundColor` reach the GPU without the sRGB-to-linear conversion every other color gets, so they show lighter (a gray of 128 as 188). Black, white and colors made only of 0 and 255 are unaffected. For the color you mean, give each channel `(int)MathF.Round(ColorExtensions.SrgbToLinear(value) * 255)`.
 - `ScreenSpaceDrawQuad` gives the true corners of a rotated or sheared drawable.
@@ -457,10 +458,10 @@ Keywords: rectangle, background, circle, dot, line, polyline, triangle, curve, r
 - Trap: a named `Color` never equals one made from numbers, even with the same channels (`Color.Red == Color.FromArgb(255, 0, 0)` is `false`), and a color after a fade or a blend is made from numbers. Compare `ToArgb()`, in tests too.
 - Trap: `IsDark()` and `IsLight()` call `Color.GetBrightness()`, HSL lightness, not luminance: `Color.Blue.IsDark()` is `false`. For a contrast decision use `GetRelativeLuminance()` or `GetContrastRatio`.
 - WCAG contrast: `color.GetContrastRatio(other)` (1 to 21) and `GetRelativeLuminance()`, for a theme provider's own check. They arrived in `2026.1106.0`.
-- Text: `new SpriteText { Text = "Title", Font = FontUsage.Default.With(size: 14, weight: FontWeights.SemiBold) }`. For an ellipsis: `Truncate = true` with `MaxWidth`. For wrapped text and paragraphs use `TextFlowContainer` (`AddText`, `AddParagraph`, `NewLine`). `ScrollingText` scrolls a line that doesn't fit.
+- Text: `new SpriteText { Text = "Title", Font = FontUsage.Default.With(size: 14, weight: FontWeights.SemiBold) }`. For an ellipsis: `Truncate = true` with `MaxWidth` (it allocates each time the text changes, so keep it off text that changes every frame). For wrapped text and paragraphs use `TextFlowContainer` (`AddText`, `AddParagraph`, `NewLine`). `ScrollingText` scrolls a line that doesn't fit.
 - Style text with `LetterSpacing` (pixels, counted in `MaxWidth`), `Shadow = true` (`ShadowColor`, `ShadowOffset`; a sharp copy, so blur a `BufferedContainer` for a soft one) and `ColorAt` (a color per position, replacing `ColorInfo`). Example: `Sakura.Framework.Tests/Visuals/Text/TestSpriteTextStyles.cs`.
 - Trap: an animated `ColorAt` needs `text.Invalidate(InvalidationFlags.Color)` every frame, or it keeps the first colors.
-- Fonts that ship with the framework: Noto Sans (variable weight 100 to 900, and italic), Noto Sans Thai, JP, KR, SC, TC, Arabic, Hebrew, Devanagari, and Noto Emoji. These scripts work with no setup.
+- Fonts that ship with the framework: Noto Sans (variable weight 100 to 900, and italic), Noto Sans Thai, JP, KR, SC, TC, Arabic, Hebrew, Devanagari, and Noto Emoji. These scripts work with no setup. Trap: an emoji joined with U+200D (a family) shows as its parts; skin tones and flags show as one.
 - Custom fonts: `IFontStore.AddFont(storage, fileName, alias)` or `AddFontFamily`. Example: `Sakura.Framework.Tests/Visuals/Text/TestStaticFont.cs`.
 - Name font roles once instead of repeating sizes: a `SampleFont` class with `Title`, `Heading`, `Body`, `Caption` and `Value`.
 - Icons: `new IconSprite { Icon = IconUsage.ChevronLeft, IconSize = 16 }`, from Material Symbols. `Style` (outlined, rounded, sharp), `Filled` and `IconWeight` change the look.
@@ -688,8 +689,9 @@ public partial class ConfirmDialog : FocusedOverlayContainer
 
 - `VisibilityContainer`: implement `PopIn()` and `PopOut()` with transforms, then call `Show()`, `Hide()` or `ToggleVisibility()` and read `State`. It starts hidden (`StartHidden`).
 - `OverlayContainer` also blocks mouse input to whatever is behind it while visible (`BlockPositionalInput`).
-- `FocusedOverlayContainer` also takes focus when shown and, while shown, keeps Tab and Shift+Tab among the controls inside it, keeps keys from the rest of the app while focus is inside it, and closes on Escape (`CloseOnEscape`). Use it for modal dialogs and a settings overlay.
-- Add overlays to the App root above the screen stack, and cache any a screen needs to open.
+- `FocusedOverlayContainer` also takes focus when shown and, while shown, keeps Tab and Shift+Tab among the controls inside it, and closes on Escape (`CloseOnEscape`).
+- Trap: a key the focused control doesn't use goes on down the queue in the order drawables were added, so anything added before the overlay gets it first (Escape, Tab, shortcuts). Use it for modal dialogs and a settings overlay.
+- Add overlays to the App root before the screen stack, so they get keys first, with a higher `Depth` so they still draw in front (the highest `Depth` draws in front). Cache any a screen needs to open.
 
 ## Run slow work without freezing the UI — `Task.Run`, `Scheduler.Add`, `Scheduler.AddDelayed`, `LoadComponentAsync`
 

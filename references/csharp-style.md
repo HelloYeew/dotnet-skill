@@ -46,7 +46,7 @@ The rules come from two files, `.editorconfig` and `<project-name>.sln.DotSettin
 | Usings | Written out in every file (`ImplicitUsings` is off), in Rider's order, none unused (see "Using directives") |
 | Namespaces | File-scoped: `namespace Sample.Core.Configurations;` |
 
-Every file starts with the license header (see `references/project-setup.md`).
+Every file starts with the license header (see `references/project-setup.md`), copied line for line, then exactly one blank line, then the first `using` (or the `namespace` when there are no usings). Rider's header insertion produces this layout; a file written by hand copies it.
 
 ## Using directives
 

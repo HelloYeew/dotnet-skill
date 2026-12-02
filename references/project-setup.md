@@ -327,7 +327,7 @@ See the LICENSE file for full license text.
 ```
 
 - A NuGet package states the same license in its csproj: `<PackageLicenseExpression>` with the SPDX ID (`MIT`, `Apache-2.0`, `GPL-3.0-only`), or `<PackageLicenseFile>` for a proprietary license.
-- Snippets in these references leave the header out. Real files always have it.
+- Snippets in these references leave the header out. Real files always have it, with one blank line under it (`references/csharp-style.md`, "Files and basics").
 
 ### `Directory.Build.props`
 

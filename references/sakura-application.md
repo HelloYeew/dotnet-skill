@@ -250,7 +250,7 @@ private void finish(AdjustResult? result)
 Keywords: decoder, built-in decoder, default loader, do I need ImageMagick, image loader, decode, JPEG, PNG, TIFF, WebP, RAW, NEF, CR2, DNG, ARW, camera file, ICC profile, color space, color management, sRGB, EXIF orientation, rotated image, ImageMagick, Magick.NET, ImageSharp, stb, magenta tint
 
 - Usually you need nothing here. The default `RoutingImageLoader` already:
-  - decodes JPEG and PNG with stb, and anything stb can't read (WebP, TIFF, QOI, PBM) with ImageSharp
+  - decodes JPEG and PNG with stb, and GIFs (stb's GIF loader has a published heap overflow) and anything stb can't read (WebP, TIFF, QOI, PBM) with ImageSharp
   - applies EXIF rotation: rotated photos go to ImageSharp, which turns them upright
   - follows `ImageLoadOptions`, so `textures.Get(path, ImageLoadOptions.MaxDimension(512))` decodes small
 - What it doesn't do: color management (an embedded ICC profile is ignored, so Adobe RGB or wide-gamut files show the wrong colors) and camera RAW files.
